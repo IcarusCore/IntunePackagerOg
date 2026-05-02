@@ -1,0 +1,28 @@
+# Default: text files use OS-native line endings on checkout, normalized to LF in the repo.
+* text=auto
+
+# Visual Studio / .NET project files: keep CRLF for Windows tooling compatibility.
+*.sln       text eol=crlf
+*.csproj    text eol=crlf
+*.props     text eol=crlf
+*.targets   text eol=crlf
+
+# Source / markup: normalize to LF in the repo.
+*.cs        text diff=csharp
+*.xaml      text
+*.xml       text
+*.json      text
+*.md        text
+*.bat       text eol=crlf
+*.cmd       text eol=crlf
+*.ps1       text eol=crlf
+
+# Binary files: never modify.
+*.exe       binary
+*.dll       binary
+*.pdb       binary
+*.intunewin binary
+*.png       binary
+*.jpg       binary
+*.gif       binary
+*.ico       binary

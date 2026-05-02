@@ -1,0 +1,107 @@
+<Window x:Class="IntunePackager.UI.Views.TemplateEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{Binding WindowTitle}"
+        Height="640" Width="720"
+        WindowStartupLocation="CenterOwner"
+        Style="{StaticResource CyberpunkWindow}">
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock Text="{Binding WindowTitle}" FontSize="20" Foreground="{StaticResource AccentBrush}" Margin="0,0,0,12"/>
+
+                <TextBlock Text="Built-in templates are read-only" Foreground="{StaticResource WarningBrush}"
+                           Margin="0,0,0,12" Visibility="{Binding IsBuiltIn, Converter={StaticResource BoolToVisibilityConverter}}"/>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition/>
+                        <RowDefinition/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Margin="0,0,8,8">
+                        <TextBlock Text="Name *" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CyberpunkTextBox}"
+                                 IsReadOnly="{Binding IsBuiltIn}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="8,0,0,8">
+                        <TextBlock Text="Publisher" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding Publisher, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CyberpunkTextBox}"
+                                 IsReadOnly="{Binding IsBuiltIn}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Margin="0,8,8,8">
+                        <TextBlock Text="Category" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding Category, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CyberpunkTextBox}"
+                                 IsReadOnly="{Binding IsBuiltIn}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="1" Margin="8,8,0,8">
+                        <TextBlock Text="Expected Installer Type" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding ExpectedInstallerType, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CyberpunkTextBox}"
+                                 IsReadOnly="{Binding IsBuiltIn}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Margin="0,8,0,8">
+                        <TextBlock Text="Description" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CyberpunkTextBox}"
+                                 IsReadOnly="{Binding IsBuiltIn}"/>
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Text="Source File Patterns (comma-separated, supports wildcards)" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,8,0,4"/>
+                <TextBox Text="{Binding SourceFilePatterns, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CyberpunkTextBox}"
+                         FontFamily="Consolas" IsReadOnly="{Binding IsBuiltIn}"/>
+
+                <TextBlock Text="Default Install Command (use &lt;installer&gt; placeholder)" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,12,0,4"/>
+                <TextBox Text="{Binding DefaultInstallCommandLine, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CyberpunkTextBox}"
+                         FontFamily="Consolas" IsReadOnly="{Binding IsBuiltIn}"/>
+
+                <TextBlock Text="Default Uninstall Command" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,12,0,4"/>
+                <TextBox Text="{Binding DefaultUninstallCommandLine, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CyberpunkTextBox}"
+                         FontFamily="Consolas" IsReadOnly="{Binding IsBuiltIn}"/>
+
+                <TextBlock Text="Expected Install Location" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,12,0,4"/>
+                <TextBox Text="{Binding ExpectedInstallLocation, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CyberpunkTextBox}"
+                         FontFamily="Consolas" IsReadOnly="{Binding IsBuiltIn}"/>
+
+                <TextBlock Text="Detection File Paths (JSON array)" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,12,0,4"/>
+                <TextBox Text="{Binding DetectionFilePathsJson, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CyberpunkTextBox}"
+                         FontFamily="Consolas" IsReadOnly="{Binding IsBuiltIn}"
+                         AcceptsReturn="True" MinHeight="48"/>
+
+                <TextBlock Text="Detection Registry Paths (JSON array)" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,12,0,4"/>
+                <TextBox Text="{Binding DetectionRegistryPathsJson, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CyberpunkTextBox}"
+                         FontFamily="Consolas" IsReadOnly="{Binding IsBuiltIn}"
+                         AcceptsReturn="True" MinHeight="48"/>
+
+                <TextBlock Text="Packaging Notes" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,12,0,4"/>
+                <TextBox Text="{Binding PackagingNotes, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CyberpunkTextBox}"
+                         IsReadOnly="{Binding IsBuiltIn}"
+                         AcceptsReturn="True" MinHeight="48"/>
+
+                <TextBlock Text="Documentation URL" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,12,0,4"/>
+                <TextBox Text="{Binding DocumentationUrl, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource CyberpunkTextBox}"
+                         IsReadOnly="{Binding IsBuiltIn}"/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Cancel" Style="{StaticResource CyberpunkButton}"
+                    Command="{Binding CancelCommand}" Margin="0,0,8,0"/>
+            <Button Content="Save" Style="{StaticResource CyberpunkButtonPrimary}"
+                    Command="{Binding SaveCommand}"
+                    IsEnabled="{Binding IsBuiltIn, Converter={StaticResource InverseBoolConverter}}"/>
+        </StackPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,69 @@
+<UserControl x:Class="IntunePackager.UI.Views.AnalysisView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{StaticResource BackgroundBrush}">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="Analyze Installer" Style="{StaticResource HeaderText}"/>
+            <TextBlock Text="Analyze any installer file to detect type, version, and suggested commands"
+                       Style="{StaticResource SubHeaderText}" Margin="0,8,0,16"/>
+        </StackPanel>
+
+        <Border Grid.Row="1"
+                x:Name="DropZone"
+                Style="{StaticResource Card}"
+                Margin="0,0,0,12"
+                AllowDrop="True"
+                DragOver="DropZone_DragOver"
+                Drop="DropZone_Drop"
+                BorderBrush="{StaticResource AccentBrush}"
+                BorderThickness="2">
+            <StackPanel HorizontalAlignment="Center" Margin="0,8">
+                <TextBlock Text="📁" FontSize="20" HorizontalAlignment="Center"/>
+                <TextBlock Text="Drop an installer file here to analyze"
+                           Foreground="{StaticResource AccentBrush}" FontWeight="SemiBold"
+                           HorizontalAlignment="Center" Margin="0,4,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0,0,0,16">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox Text="{Binding FilePath}" Style="{StaticResource CyberpunkTextBox}"
+                         IsReadOnly="True" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" Content="Browse and Analyze"
+                        Style="{StaticResource CyberpunkButtonPrimary}"
+                        Margin="12,0,0,0"
+                        Command="{Binding BrowseAndAnalyzeCommand}"/>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="3" Style="{StaticResource Card}">
+            <Grid>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <TextBox Text="{Binding AnalysisOutput, Mode=OneWay}"
+                             Style="{StaticResource CyberpunkTextBox}"
+                             IsReadOnly="True"
+                             TextWrapping="Wrap"
+                             AcceptsReturn="True"
+                             FontFamily="Consolas"
+                             BorderThickness="0"
+                             Background="Transparent"/>
+                </ScrollViewer>
+                <ProgressBar IsIndeterminate="True" Width="200" VerticalAlignment="Top" HorizontalAlignment="Center"
+                             Style="{StaticResource CyberpunkProgressBar}" Margin="0,8,0,0"
+                             Visibility="{Binding IsAnalyzing, Converter={StaticResource BoolToVisibilityConverter}}"/>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

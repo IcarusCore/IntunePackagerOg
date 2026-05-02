@@ -1,0 +1,29 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Light Modern — clean light theme with Microsoft blue accent. -->
+
+    <SolidColorBrush x:Key="BackgroundBrush" Color="#F5F5F7"/>
+    <SolidColorBrush x:Key="CardBackgroundBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#F0F0F2"/>
+    <SolidColorBrush x:Key="BorderBrush" Color="#E0E0E5"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#0078D4"/>
+    <SolidColorBrush x:Key="AccentSecondaryBrush" Color="#5B5FC7"/>
+    <SolidColorBrush x:Key="AccentForegroundBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="TextBrush" Color="#1F1F1F"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#5C5C5C"/>
+    <SolidColorBrush x:Key="SuccessBrush" Color="#107C10"/>
+    <SolidColorBrush x:Key="WarningBrush" Color="#CA5010"/>
+    <SolidColorBrush x:Key="ErrorBrush" Color="#D13438"/>
+
+    <LinearGradientBrush x:Key="AccentGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#0078D4" Offset="0"/>
+        <GradientStop Color="#5B5FC7" Offset="1"/>
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="HeaderGradient" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#FFFFFF" Offset="0"/>
+        <GradientStop Color="#F0F0F2" Offset="1"/>
+    </LinearGradientBrush>
+
+</ResourceDictionary>

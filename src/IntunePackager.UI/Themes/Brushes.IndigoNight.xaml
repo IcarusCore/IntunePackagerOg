@@ -1,0 +1,30 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Indigo Night — deep indigo-violet with cool purple accents.
+         No pinks, no yellows: warning is amber-orange, error is muted red. -->
+
+    <SolidColorBrush x:Key="BackgroundBrush" Color="#15132B"/>
+    <SolidColorBrush x:Key="CardBackgroundBrush" Color="#1F1B3F"/>
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#2A2350"/>
+    <SolidColorBrush x:Key="BorderBrush" Color="#3F3470"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#7C5BD8"/>
+    <SolidColorBrush x:Key="AccentSecondaryBrush" Color="#4F4191"/>
+    <SolidColorBrush x:Key="AccentForegroundBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="TextBrush" Color="#E2DFFA"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#A39EC9"/>
+    <SolidColorBrush x:Key="SuccessBrush" Color="#6BCF93"/>
+    <SolidColorBrush x:Key="WarningBrush" Color="#DB7B36"/>
+    <SolidColorBrush x:Key="ErrorBrush" Color="#E45858"/>
+
+    <LinearGradientBrush x:Key="AccentGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#7C5BD8" Offset="0"/>
+        <GradientStop Color="#4F4191" Offset="1"/>
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="HeaderGradient" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#1F1B3F" Offset="0"/>
+        <GradientStop Color="#2A2350" Offset="1"/>
+    </LinearGradientBrush>
+
+</ResourceDictionary>
