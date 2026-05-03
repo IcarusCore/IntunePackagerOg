@@ -73,8 +73,7 @@ A professional Windows desktop application for packaging Win32 apps for Microsof
 ```bash
 git clone https://github.com/yourusername/IntunePackager.git
 cd IntunePackager
-dotnet build IntunePackager.sln -c Release
-dotnet run --project src/IntunePackager.UI/IntunePackager.UI.csproj
+build.bat
 ```
 
 ### Option 2 — Publish self-contained
