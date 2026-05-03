@@ -17,7 +17,12 @@
     <Version>1.0.0</Version>
     <AssemblyName>IntunePackager</AssemblyName>
     <RootNamespace>IntunePackager.UI</RootNamespace>
+    <ApplicationIcon>Resources\Branding\app.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Resources\Branding\app.png" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\IntunePackager.Core\IntunePackager.Core.csproj" />
