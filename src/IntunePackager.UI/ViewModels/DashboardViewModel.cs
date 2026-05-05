@@ -21,6 +21,7 @@ public partial class DashboardViewModel : ObservableObject
     [ObservableProperty] private List<PackagedApp> _recentPackages = new();
     [ObservableProperty] private List<AppVersion> _recentVersions = new();
     [ObservableProperty] private bool _isLoading = true;
+    [ObservableProperty] private string? _loadError;
 
     public DashboardViewModel(
         ILogger<DashboardViewModel> logger,
@@ -28,7 +29,21 @@ public partial class DashboardViewModel : ObservableObject
     {
         _logger = logger;
         _contextFactory = contextFactory;
-        _ = LoadDashboardDataAsync();
+        _ = SafeLoadDashboardDataAsync();
+    }
+
+    private async Task SafeLoadDashboardDataAsync()
+    {
+        try
+        {
+            await LoadDashboardDataAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Unhandled error loading dashboard");
+            LoadError = $"Failed to load dashboard: {ex.Message}";
+            IsLoading = false;
+        }
     }
 
     private async Task LoadDashboardDataAsync()
@@ -36,6 +51,7 @@ public partial class DashboardViewModel : ObservableObject
         try
         {
             IsLoading = true;
+            LoadError = null;
             await using var context = await _contextFactory.CreateDbContextAsync();
 
             TotalPackages = await context.PackagedApps.CountAsync();
@@ -57,6 +73,7 @@ public partial class DashboardViewModel : ObservableObject
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error loading dashboard data");
+            LoadError = $"Failed to load dashboard: {ex.Message}";
         }
         finally
         {
@@ -65,7 +82,7 @@ public partial class DashboardViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private Task RefreshAsync() => LoadDashboardDataAsync();
+    private Task RefreshAsync() => SafeLoadDashboardDataAsync();
 
     public string TotalPackageSizeFormatted => FormatSize(TotalPackageSize);
 

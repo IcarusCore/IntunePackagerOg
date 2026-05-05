@@ -4,6 +4,7 @@
         Title="Package Details"
         Height="700" Width="960"
         WindowStartupLocation="CenterOwner"
+        Icon="pack://application:,,,/Resources/Branding/app.png"
         Style="{StaticResource CyberpunkWindow}">
 
     <Grid Margin="16">
