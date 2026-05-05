@@ -54,7 +54,20 @@ public partial class SettingsViewModel : ObservableObject
         _dataLocation = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "IntunePackager");
-        _ = LoadAsync();
+        _ = SafeLoadAsync();
+    }
+
+    private async Task SafeLoadAsync()
+    {
+        try
+        {
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to load settings");
+            ToolStatus = $"Failed to load settings: {ex.Message}";
+        }
     }
 
     [RelayCommand]

@@ -45,6 +45,7 @@ public partial class PackageWizardViewModel : ObservableObject
     [ObservableProperty] private ObservableCollection<DetectionRule> _detectionRules = new();
     [ObservableProperty] private DetectionRule? _selectedDetectionRule;
     [ObservableProperty] private string _detectionScript = string.Empty;
+    [ObservableProperty] private string _uninstallScript = string.Empty;
     [ObservableProperty] private string _outputFolder = string.Empty;
     [ObservableProperty] private bool _isPackaging;
     [ObservableProperty] private int _packagingProgress;
@@ -85,7 +86,21 @@ public partial class PackageWizardViewModel : ObservableObject
         _settings = settings;
         _dialogService = dialogService;
 
-        _ = InitDefaultsAsync();
+        _ = SafeInitDefaultsAsync();
+    }
+
+    private async Task SafeInitDefaultsAsync()
+    {
+        try
+        {
+            await InitDefaultsAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to initialize wizard defaults");
+            OutputFolder = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "IntunePackages");
+        }
     }
 
     private async Task InitDefaultsAsync()
@@ -264,6 +279,7 @@ public partial class PackageWizardViewModel : ObservableObject
         var rules = _ruleGenerator.GenerateRules(AnalysisResult);
         DetectionRules = new ObservableCollection<DetectionRule>(rules);
         DetectionScript = _ruleGenerator.GenerateDetectionScript(AnalysisResult);
+        UninstallScript = _ruleGenerator.GenerateUninstallScript(AnalysisResult);
         if (DetectionRules.Count > 0)
             SelectedDetectionRule = DetectionRules.FirstOrDefault(r => r.IsPrimary) ?? DetectionRules[0];
     }
@@ -288,6 +304,28 @@ public partial class PackageWizardViewModel : ObservableObject
         };
         if (dialog.ShowDialog() == true)
             await File.WriteAllTextAsync(dialog.FileName, DetectionScript);
+    }
+
+    [RelayCommand]
+    private void CopyUninstallScript()
+    {
+        if (!string.IsNullOrEmpty(UninstallScript))
+            System.Windows.Clipboard.SetText(UninstallScript);
+    }
+
+    [RelayCommand]
+    private async Task SaveUninstallScriptAsync()
+    {
+        if (string.IsNullOrEmpty(UninstallScript)) return;
+
+        var dialog = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = "Save Uninstall Script",
+            Filter = "PowerShell Script (*.ps1)|*.ps1",
+            FileName = $"{AppName}_Uninstall.ps1".Replace(" ", "_"),
+        };
+        if (dialog.ShowDialog() == true)
+            await File.WriteAllTextAsync(dialog.FileName, UninstallScript);
     }
 
     private async Task CreatePackageAsync()
@@ -411,13 +449,14 @@ public partial class PackageWizardViewModel : ObservableObject
         UninstallCommandLine = string.Empty;
         DetectionRules.Clear();
         DetectionScript = string.Empty;
+        UninstallScript = string.Empty;
         PackagingResult = null;
         ValidationResult = null;
         PackageCompleted = false;
         LogMessages.Clear();
         PreInstallScript = string.Empty;
         PostInstallScript = string.Empty;
-        await InitDefaultsAsync();
+        await SafeInitDefaultsAsync();
         UpdateNavigationState();
     }
 

@@ -320,6 +320,116 @@ public class DetectionRuleGenerator
         return sb.ToString();
     }
 
+    /// <summary>
+    /// Generate a PowerShell uninstall remediation script for Intune.
+    /// Prefers MSI ProductCode; falls back to walking the Uninstall registry
+    /// by DisplayName and executing the discovered UninstallString silently.
+    /// Returns exit code 0 on success (including "already absent"), non-zero on failure.
+    /// </summary>
+    public string GenerateUninstallScript(InstallerAnalysisResult analysis)
+    {
+        var sb = new StringBuilder();
+
+        sb.AppendLine("#Requires -Version 5.1");
+        sb.AppendLine("<#");
+        sb.AppendLine(".SYNOPSIS");
+        sb.AppendLine($"    Intune Uninstall Script for {EscapePsString(analysis.ProductName ?? "Application")}");
+        sb.AppendLine(".DESCRIPTION");
+        sb.AppendLine("    Auto-generated uninstall script. Exits 0 on success or if not installed; non-zero on failure.");
+        sb.AppendLine($"    Generated: {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC");
+        sb.AppendLine(".NOTES");
+        sb.AppendLine($"    Installer Type: {analysis.InstallerType}");
+        sb.AppendLine("#>");
+        sb.AppendLine();
+        sb.AppendLine("$ErrorActionPreference = 'Stop'");
+        sb.AppendLine();
+        sb.AppendLine("# Exit codes considered success: 0 (ok), 1605 (not installed), 3010 (success, reboot required), 1641 (success, reboot initiated).");
+        sb.AppendLine("$SuccessCodes = @(0, 1605, 3010, 1641)");
+        sb.AppendLine();
+
+        if (!string.IsNullOrEmpty(analysis.MsiProductCode))
+        {
+            sb.AppendLine("# Method 1: MSI Product Code Uninstall (preferred)");
+            sb.AppendLine($"$ProductCode = '{EscapePsString(analysis.MsiProductCode)}'");
+            sb.AppendLine("$LogFile = Join-Path $env:TEMP \"uninstall_$($ProductCode -replace '[{}]','').log\"");
+            sb.AppendLine("$MsiArgs = @('/x', $ProductCode, '/qn', '/norestart', '/L*v', \"`\"$LogFile`\"\")");
+            sb.AppendLine("Write-Output \"Running: msiexec.exe $MsiArgs\"");
+            sb.AppendLine("$proc = Start-Process -FilePath 'msiexec.exe' -ArgumentList $MsiArgs -Wait -PassThru");
+            sb.AppendLine("if ($SuccessCodes -contains $proc.ExitCode) {");
+            sb.AppendLine("    Write-Output \"MSI uninstall completed (exit $($proc.ExitCode)). Log: $LogFile\"");
+            sb.AppendLine("    exit 0");
+            sb.AppendLine("}");
+            sb.AppendLine("Write-Error \"msiexec failed with exit $($proc.ExitCode). See $LogFile\"");
+            sb.AppendLine("exit $proc.ExitCode");
+            sb.AppendLine();
+        }
+        else
+        {
+            // EXE / generic path: walk the Uninstall registry by DisplayName.
+            var displayName = analysis.ProductName ?? string.Empty;
+            sb.AppendLine("# Method 2: Discover UninstallString from the Windows uninstall registry");
+            sb.AppendLine($"$DisplayName = '{EscapePsString(displayName)}'");
+            sb.AppendLine("if ([string]::IsNullOrWhiteSpace($DisplayName)) {");
+            sb.AppendLine("    Write-Error 'No product name available for registry-based uninstall. Edit this script and provide one.'");
+            sb.AppendLine("    exit 2");
+            sb.AppendLine("}");
+            sb.AppendLine();
+            sb.AppendLine("$UninstallHives = @(");
+            sb.AppendLine("    'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall',");
+            sb.AppendLine("    'HKLM:\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall',");
+            sb.AppendLine("    'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall'");
+            sb.AppendLine(")");
+            sb.AppendLine();
+            sb.AppendLine("$Match = foreach ($Hive in $UninstallHives) {");
+            sb.AppendLine("    Get-ChildItem -LiteralPath $Hive -ErrorAction SilentlyContinue |");
+            sb.AppendLine("        Get-ItemProperty -ErrorAction SilentlyContinue |");
+            sb.AppendLine("        Where-Object { $_.DisplayName -and ($_.DisplayName -like \"*$DisplayName*\") -and $_.UninstallString } |");
+            sb.AppendLine("        Select-Object -First 1");
+            sb.AppendLine("}");
+            sb.AppendLine();
+            sb.AppendLine("if (-not $Match) {");
+            sb.AppendLine("    Write-Output \"No installation matching '$DisplayName' found. Treating as already uninstalled.\"");
+            sb.AppendLine("    exit 0");
+            sb.AppendLine("}");
+            sb.AppendLine();
+            sb.AppendLine("$cmdLine = $Match.QuietUninstallString");
+            sb.AppendLine("if ([string]::IsNullOrWhiteSpace($cmdLine)) { $cmdLine = $Match.UninstallString }");
+            sb.AppendLine();
+            sb.AppendLine("# Heuristic: if MSI-based, force quiet/no-reboot. If a known EXE, append common silent flags.");
+            sb.AppendLine("if ($cmdLine -match '(?i)msiexec') {");
+            sb.AppendLine("    if ($cmdLine -notmatch '/qn|/quiet') { $cmdLine += ' /qn' }");
+            sb.AppendLine("    if ($cmdLine -notmatch '/norestart') { $cmdLine += ' /norestart' }");
+            sb.AppendLine("}");
+            sb.AppendLine();
+            sb.AppendLine("Write-Output \"Running: $cmdLine\"");
+            sb.AppendLine("$proc = Start-Process -FilePath 'cmd.exe' -ArgumentList @('/c', $cmdLine) -Wait -PassThru");
+            sb.AppendLine("if ($SuccessCodes -contains $proc.ExitCode) {");
+            sb.AppendLine("    Write-Output \"Uninstall completed (exit $($proc.ExitCode)).\"");
+            sb.AppendLine("    exit 0");
+            sb.AppendLine("}");
+            sb.AppendLine("Write-Error \"Uninstall failed with exit $($proc.ExitCode).\"");
+            sb.AppendLine("exit $proc.ExitCode");
+            sb.AppendLine();
+        }
+
+        return sb.ToString();
+    }
+
+    /// <summary>
+    /// Generate a one-line uninstall command string suitable for the Intune
+    /// "uninstall command line" field. Prefers msiexec /x by ProductCode.
+    /// </summary>
+    public string GenerateSimpleUninstallCommand(InstallerAnalysisResult analysis)
+    {
+        if (!string.IsNullOrEmpty(analysis.MsiProductCode))
+            return $"msiexec /x {analysis.MsiProductCode} /qn /norestart";
+
+        if (!string.IsNullOrWhiteSpace(analysis.SuggestedSilentUninstallArgs))
+            return analysis.SuggestedSilentUninstallArgs!;
+
+        return "# No silent uninstall command could be inferred. Provide one manually.";
+    }
+
     public string GenerateSimpleDetectionScript(InstallerAnalysisResult analysis)
     {
         if (!string.IsNullOrEmpty(analysis.MsiProductCode))

@@ -16,6 +16,7 @@
             <converters:FileSizeConverter x:Key="FileSizeConverter"/>
             <converters:InverseBoolConverter x:Key="InverseBoolConverter"/>
             <converters:StatusToBrushConverter x:Key="StatusToBrushConverter"/>
+            <converters:AuditOperationDisplayConverter x:Key="AuditOperationDisplayConverter"/>
             <converters:StepToColorConverter x:Key="StepToColorConverter"/>
             <converters:StepToVisibilityConverter x:Key="StepToVisibilityConverter"/>
             <converters:StepToButtonTextConverter x:Key="StepToButtonTextConverter"/>

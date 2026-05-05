@@ -20,6 +20,12 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24">
         <StackPanel>
 
+            <Border Background="{DynamicResource ErrorBrush}" Padding="16,10" Margin="0,0,0,16"
+                    CornerRadius="6"
+                    Visibility="{Binding LoadError, Converter={StaticResource NullToVisibilityConverter}}">
+                <TextBlock Text="{Binding LoadError}" Foreground="White" TextWrapping="Wrap"/>
+            </Border>
+
             <!-- Hero / Welcome Banner -->
             <Border Style="{DynamicResource HeroCard}" Margin="0,0,0,24">
                 <Grid>

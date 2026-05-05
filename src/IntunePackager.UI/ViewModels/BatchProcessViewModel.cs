@@ -91,7 +91,22 @@ public partial class BatchProcessViewModel : ObservableObject
         _dialogService = dialogService;
         _logger = logger;
 
-        _ = InitDefaultsAsync();
+        _ = SafeInitDefaultsAsync();
+    }
+
+    private async Task SafeInitDefaultsAsync()
+    {
+        try
+        {
+            await InitDefaultsAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to initialize batch defaults");
+            OutputFolder = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "IntunePackages");
+            StatusMessage = $"Settings unavailable; using default output folder.";
+        }
     }
 
     private async Task InitDefaultsAsync()

@@ -27,7 +27,21 @@ public partial class MainViewModel : ObservableObject
         _packageService = packageService;
 
         NavigateCommand.Execute("Dashboard");
-        _ = RefreshToolStatusAsync();
+        _ = SafeRefreshToolStatusAsync();
+    }
+
+    private async Task SafeRefreshToolStatusAsync()
+    {
+        try
+        {
+            await RefreshToolStatusAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Unhandled error during tool status refresh");
+            ToolStatusText = "Error checking tool";
+            ToolStatusColor = System.Windows.Media.Brushes.Red;
+        }
     }
 
     [RelayCommand]
